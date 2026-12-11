@@ -12,6 +12,8 @@ A [Paseo](https://paseo.sh) plugin: one screen of every chat, grouped by what it
 | **Idle** | Nothing to do and no PR |
 | **Done** | The PR merged or closed |
 
+Each row shows the workspace title (as in the sidebar), the chat's own title as a subtitle, then the status, project and branch.
+
 Rules are checked in that order, first match wins (`shared/classify.ts`). Every group starts expanded; tap a group header to collapse it. Open it from **Overview** in the sidebar header; the badge counts chats that need you. Tap a chat to open it, the PR number to open it on GitHub.
 
 ## Layouts

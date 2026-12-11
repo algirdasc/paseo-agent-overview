@@ -37,11 +37,6 @@ export async function readOverview(paseo: PaseoApi, prs: PullRequestLookup, link
     .map((entry) => entry.agent)
     .filter((agent) => !agent.archivedAt && !agent.background && !agent.internal && !agent.labels[PARENT_AGENT_LABEL]);
 
-  const chatsPerWorkspace = new Map<string, number>();
-  for (const agent of visible) {
-    if (agent.workspaceId) chatsPerWorkspace.set(agent.workspaceId, (chatsPerWorkspace.get(agent.workspaceId) ?? 0) + 1);
-  }
-
   // A workspace's branch PR is shared by its chats, so it is looked up once.
   const branchPrs = new Map<string, Promise<PullRequest | null>>();
   const pullRequestOf = async (agent: (typeof visible)[number], workspace: Workspace | undefined) => {
@@ -78,7 +73,8 @@ export async function readOverview(paseo: PaseoApi, prs: PullRequestLookup, link
         agentId: agent.id,
         workspaceId: workspace?.id ?? null,
         title: workspace?.name || chatTitle,
-        chatTitle: workspace && (chatsPerWorkspace.get(workspace.id) ?? 0) > 1 ? chatTitle : null,
+        // Shown as the subtitle; left out where it would just repeat the title.
+        chatTitle: workspace?.name && workspace.name !== chatTitle ? chatTitle : null,
         project: workspace?.projectDisplayName ?? "",
         branch: workspace?.branch ?? null,
         group,

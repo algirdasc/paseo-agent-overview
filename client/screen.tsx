@@ -168,7 +168,7 @@ function ChatsPane({ theme, rows, onOpen }: { theme: Theme; rows: readonly Overv
 function Row({ row, theme, onOpen }: { row: OverviewRow; theme: Theme; onOpen?: () => void }) {
   const { colors } = theme;
   const [hovered, setHovered] = useState(false);
-  const where = [row.chatTitle, row.project, row.branch].filter(Boolean).join(" · ");
+  const where = [row.project, row.branch].filter(Boolean).join(" · ");
   return (
     <View onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
       <Pressable
@@ -197,6 +197,11 @@ function Row({ row, theme, onOpen }: { row: OverviewRow; theme: Theme; onOpen?: 
               <Text numberOfLines={1} style={{ color: colors.foreground, fontSize: 14, fontWeight: row.unread ? "600" : "400" }}>
                 {row.title}
               </Text>
+              {row.chatTitle ? (
+                <Text numberOfLines={1} style={{ color: colors.foreground, opacity: 0.75, fontSize: 13 }}>
+                  {row.chatTitle}
+                </Text>
+              ) : null}
               <Text numberOfLines={1} style={{ color: colors.foregroundMuted, fontSize: 12 }}>
                 <Text style={{ color: groupColor(row.group, theme) }}>{row.reason}</Text>
                 {where ? ` · ${where}` : ""}

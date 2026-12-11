@@ -33,7 +33,7 @@ const rowSchema = z.object({
   workspaceId: z.string().nullable(),
   /** The workspace's title, as in Paseo's sidebar; the chat's title when it has no workspace. */
   title: z.string(),
-  /** The chat's own title, set only when its workspace has several chats to tell apart. */
+  /** The chat's own title, shown as the subtitle; null when it equals `title`. */
   chatTitle: z.string().nullable(),
   project: z.string(),
   branch: z.string().nullable(),
