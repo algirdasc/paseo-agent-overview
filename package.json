@@ -24,7 +24,7 @@
     "react-native": "0.88.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vitest": "^4.1.12",
+    "vitest": "^5.1.2",
     "zod": "^4.4.3"
   },
   "description": "Paseo plugin: one screen of every chat, grouped by what it needs (you, CI, a review, a merge) from agent state and GitHub PRs",
