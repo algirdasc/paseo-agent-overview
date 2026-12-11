@@ -1,0 +1,16 @@
+{
+  "id": "agent-overview",
+  "name": "Agent Overview",
+  "requirements": {
+    "paseo": ">=0.20.3"
+  },
+  "description": "One screen of every chat, grouped by what it needs: you, CI, a review, a merge, or nothing while it works.",
+  "build": [
+    [
+      "npm",
+      "ci",
+      "--omit=dev",
+      "--ignore-scripts"
+    ]
+  ]
+}
