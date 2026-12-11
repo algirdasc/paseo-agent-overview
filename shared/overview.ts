@@ -31,9 +31,11 @@ export type PullRequest = z.infer<typeof prSchema>;
 const rowSchema = z.object({
   agentId: z.string(),
   workspaceId: z.string().nullable(),
+  /** The workspace's title, as in Paseo's sidebar; the chat's title when it has no workspace. */
   title: z.string(),
+  /** The chat's own title, set only when its workspace has several chats to tell apart. */
+  chatTitle: z.string().nullable(),
   project: z.string(),
-  workspace: z.string(),
   branch: z.string().nullable(),
   group: z.enum(GROUPS),
   reason: z.string(),

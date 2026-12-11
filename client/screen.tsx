@@ -168,7 +168,7 @@ function ChatsPane({ theme, rows, onOpen }: { theme: Theme; rows: readonly Overv
 function Row({ row, theme, onOpen }: { row: OverviewRow; theme: Theme; onOpen?: () => void }) {
   const { colors } = theme;
   const [hovered, setHovered] = useState(false);
-  const where = [row.project, row.branch ?? row.workspace].filter(Boolean).join(" · ");
+  const where = [row.chatTitle, row.project, row.branch].filter(Boolean).join(" · ");
   return (
     <View onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
       <Pressable
