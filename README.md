@@ -9,10 +9,10 @@ A [Paseo](https://paseo.sh) plugin: one screen of every chat, grouped by what it
 | **Waiting for CI** | Open PR with checks still running |
 | **Waiting for review** | Open PR, checks green, review required |
 | **Ready to merge** | Open PR, checks green, approved or no review required |
-| **Idle** | Nothing to do and no PR (collapsed) |
-| **Done** | The PR merged or closed (collapsed) |
+| **Idle** | Nothing to do and no PR |
+| **Done** | The PR merged or closed |
 
-Rules are checked in that order, first match wins (`shared/classify.ts`). Open it from **Overview** in the sidebar header; the badge counts chats that need you. Tap a chat to open it, the PR number to open it on GitHub.
+Rules are checked in that order, first match wins (`shared/classify.ts`). Every group starts expanded; tap a group header to collapse it. Open it from **Overview** in the sidebar header; the badge counts chats that need you. Tap a chat to open it, the PR number to open it on GitHub.
 
 ## Where PRs come from
 

@@ -15,9 +15,6 @@ export const GROUP_TITLES: Record<Group, string> = {
   done: "Done",
 };
 
-/** Groups shown collapsed until opened. */
-export const COLLAPSED_GROUPS: readonly Group[] = ["idle", "done"];
-
 const prSchema = z.object({
   number: z.number(),
   url: z.string(),

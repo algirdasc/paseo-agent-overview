@@ -2,7 +2,7 @@ import type { PluginScreenProps } from "@getpaseo/plugin/client";
 import { ExternalLink, Icon, Loading, ScrollView } from "@getpaseo/plugin/client/ui";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { COLLAPSED_GROUPS, GROUP_TITLES, GROUPS, type Group, type OverviewRow } from "../shared/overview";
+import { GROUP_TITLES, GROUPS, type Group, type OverviewRow } from "../shared/overview";
 import { useOverview } from "./use-overview";
 
 export const SCREEN_ID = "overview";
@@ -37,7 +37,8 @@ export function ago(iso: string, now = Date.now()): string {
 
 export function OverviewScreen({ theme, navigation }: PluginScreenProps) {
   const { data, error, refresh } = useOverview(POLL_MS);
-  const [opened, setOpened] = useState<ReadonlySet<Group>>(new Set());
+  // Every group starts expanded; tapping a header collapses it.
+  const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<Group>>(new Set());
   const { colors } = theme;
 
   const groups = useMemo(() => {
@@ -49,7 +50,7 @@ export function OverviewScreen({ theme, navigation }: PluginScreenProps) {
   if (!data && !error) return <Loading />;
 
   const toggle = (group: Group) =>
-    setOpened((current) => {
+    setCollapsedGroups((current) => {
       const next = new Set(current);
       if (next.has(group)) next.delete(group);
       else next.add(group);
@@ -83,7 +84,7 @@ export function OverviewScreen({ theme, navigation }: PluginScreenProps) {
       ) : null}
 
       {groups.map(({ group, rows }) => {
-        const collapsed = COLLAPSED_GROUPS.includes(group) !== opened.has(group);
+        const collapsed = collapsedGroups.has(group);
         return (
           <View key={group} style={{ gap: 4 }}>
             <Pressable
