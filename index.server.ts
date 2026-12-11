@@ -3,8 +3,10 @@ import { createChatLinks } from "./server/chat-links";
 import { createPullRequestLookup } from "./server/github";
 import { readOverview, workspaceDirectory } from "./server/overview";
 import { overviewRpc } from "./shared/overview";
+import { overviewSettings } from "./shared/settings";
 
 export default function contribute(server: PluginServerContext) {
+  server.registerSettings(overviewSettings);
   const prs = createPullRequestLookup();
   const links = createChatLinks();
 

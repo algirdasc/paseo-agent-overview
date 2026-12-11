@@ -21,7 +21,13 @@ paseo plugin logs agent-overview
 | `server/overview.ts` | Daemon | Lists agents and workspaces, attaches PRs, classifies |
 | `server/github.ts` | Daemon | `gh pr list --head` / `gh pr view <url>`, 60 s stale-while-revalidate cache, 4 concurrent |
 | `server/chat-links.ts` | Daemon | Last PR URL in a chat's timeline tail, for workspaces without a branch |
-| `client/screen.tsx`, `sidebar-item.tsx`, `use-overview.ts` | App | Screen (polls 5 s), sidebar row with Needs-you badge (polls 15 s) |
+| `shared/labels.ts` | Both | `groupByLabel`: workspaces per label, user's label order, unknown labels, then No label. Pure, tested |
+| `shared/settings.ts` | Both | Host settings `overview`: `layout` = chats / side-by-side / stacked |
+| `server/labels.ts` | Daemon | Label names + colours from `<PASEO_HOME>/projects/workspace-labels.json` (no plugin API; mtime-cached; empty on failure) |
+| `client/screen.tsx` | App | Toolbar with layout switch, chats pane, split (polls 5 s) |
+| `client/labels-pane.tsx` | App | Workspaces grouped by label |
+| `client/parts.tsx` | App | Shared pieces: `groupColor`, `ago`, `SectionHeader`, `Banner`, pane padding |
+| `client/sidebar-item.tsx`, `use-overview.ts` | App | Sidebar row with Needs-you badge (polls 15 s), polling hook |
 
 ## Rules worth keeping
 
@@ -30,4 +36,5 @@ paseo plugin logs agent-overview
 - **Classification stays pure** in `shared/classify.ts`; add a test case for every rule change.
 - **Hidden chats:** archived, background, internal, and subagents (label `paseo.parent-agent-id`).
 - Background work (a dev server left running) is not "working"; only `status: running|initializing` is.
+- Side by side falls back to stacked when `layout.compact`.
 - One workspace's branch PR is looked up once per read and shared by its chats.

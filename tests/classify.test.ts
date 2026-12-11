@@ -67,3 +67,22 @@ describe("lastPullRequestUrl", () => {
     expect(lastPullRequestUrl("see https://github.com/o/r/issues/3")).toBeNull();
   });
 });
+
+import { groupByLabel, NO_LABEL } from "../shared/labels";
+import type { OverviewWorkspace } from "../shared/overview";
+
+describe("groupByLabel", () => {
+  const ws = (id: string, labels: string[]): OverviewWorkspace => ({ id, name: id, project: "p", branch: null, labels, chats: {}, activityAt: null });
+  it("follows the user's label order, then unknown labels, then unlabelled; skips empty labels", () => {
+    const sections = groupByLabel(
+      [ws("a", ["Todo", "Ideas"]), ws("b", []), ws("c", ["zeta"]), ws("d", ["Todo"])],
+      [{ name: "Ideas", color: "violet" }, { name: "On hold", color: "red" }, { name: "Todo", color: "orange" }],
+    );
+    expect(sections.map((s) => [s.label.name, s.workspaces.map((w) => w.id)])).toEqual([
+      ["Ideas", ["a"]],
+      ["Todo", ["a", "d"]],
+      ["zeta", ["c"]],
+      [NO_LABEL, ["b"]],
+    ]);
+  });
+});

@@ -30,6 +30,7 @@ export type PullRequest = z.infer<typeof prSchema>;
 
 const rowSchema = z.object({
   agentId: z.string(),
+  workspaceId: z.string().nullable(),
   title: z.string(),
   project: z.string(),
   workspace: z.string(),
@@ -44,11 +45,32 @@ const rowSchema = z.object({
 });
 export type OverviewRow = z.infer<typeof rowSchema>;
 
+/** Paseo's label palette (workspace-labels.json). */
+export const LABEL_COLORS = ["violet", "sky", "emerald", "orange", "pink", "indigo", "teal", "red", "amber", "blue"] as const;
+
+const workspaceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  project: z.string(),
+  branch: z.string().nullable(),
+  labels: z.array(z.string()),
+  /** Its visible chats per group; groups with none are absent. */
+  chats: z.partialRecord(z.enum(GROUPS), z.number()),
+  activityAt: z.string().nullable(),
+});
+export type OverviewWorkspace = z.infer<typeof workspaceSchema>;
+
+const labelSchema = z.object({ name: z.string(), color: z.enum(LABEL_COLORS).nullable() });
+export type LabelDefinition = z.infer<typeof labelSchema>;
+
 export const overviewRpc = defineRpc({
   name: "agent-overview.list",
   input: z.object({}),
   output: z.object({
     rows: z.array(rowSchema),
+    workspaces: z.array(workspaceSchema),
+    /** Label names and colours in the user's order; null colour when unknown. */
+    labels: z.array(labelSchema),
     /** Set when PR lookups failed, e.g. gh missing or signed out; rows then carry no PRs. */
     githubError: z.string().nullable(),
   }),

@@ -1,8 +1,9 @@
 import type { PluginHandlerContext } from "@getpaseo/plugin/server";
 import { classify } from "../shared/classify";
-import type { Overview, OverviewRow, PullRequest } from "../shared/overview";
+import type { Overview, OverviewRow, OverviewWorkspace, PullRequest } from "../shared/overview";
 import type { ChatLinks } from "./chat-links";
 import type { PullRequestLookup } from "./github";
+import { readLabelDefinitions } from "./labels";
 
 type PaseoApi = PluginHandlerContext["paseo"];
 type Workspace = Awaited<ReturnType<PaseoApi["workspaces"]["list"]>>["entries"][number];
@@ -25,9 +26,10 @@ function prBranch(workspace: Workspace): string | null {
 }
 
 export async function readOverview(paseo: PaseoApi, prs: PullRequestLookup, links: ChatLinks): Promise<Overview> {
-  const [agents, workspaces] = await Promise.all([
+  const [agents, workspaces, labels] = await Promise.all([
     paseo.agents.list({ scope: "active", page: { limit: PAGE_LIMIT } }),
     paseo.workspaces.list({ page: { limit: PAGE_LIMIT } }),
+    readLabelDefinitions(),
   ]);
   const byId = new Map(workspaces.entries.map((workspace) => [workspace.id, workspace]));
 
@@ -68,6 +70,7 @@ export async function readOverview(paseo: PaseoApi, prs: PullRequestLookup, link
       );
       return {
         agentId: agent.id,
+        workspaceId: workspace?.id ?? null,
         title: agent.title?.trim() || "Untitled chat",
         project: workspace?.projectDisplayName ?? "",
         workspace: workspace?.name ?? "",
@@ -82,5 +85,28 @@ export async function readOverview(paseo: PaseoApi, prs: PullRequestLookup, link
   );
 
   rows.sort((a, b) => b.since.localeCompare(a.since));
-  return { rows, githubError: prs.lastError() };
+
+  const chatsByWorkspace = new Map<string, OverviewWorkspace["chats"]>();
+  for (const row of rows) {
+    if (!row.workspaceId) continue;
+    const chats = chatsByWorkspace.get(row.workspaceId) ?? {};
+    chats[row.group] = (chats[row.group] ?? 0) + 1;
+    chatsByWorkspace.set(row.workspaceId, chats);
+  }
+  const overviewWorkspaces = workspaces.entries
+    .filter((workspace) => !workspace.archivingAt && !workspace.background && !workspace.internal)
+    .map(
+      (workspace): OverviewWorkspace => ({
+        id: workspace.id,
+        name: workspace.name,
+        project: workspace.projectDisplayName,
+        branch: workspace.branch ?? null,
+        labels: workspace.labels ?? [],
+        chats: chatsByWorkspace.get(workspace.id) ?? {},
+        activityAt: workspace.activityAt,
+      }),
+    )
+    .sort((a, b) => (b.activityAt ?? "").localeCompare(a.activityAt ?? ""));
+
+  return { rows, workspaces: overviewWorkspaces, labels, githubError: prs.lastError() };
 }

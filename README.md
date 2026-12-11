@@ -14,6 +14,12 @@ A [Paseo](https://paseo.sh) plugin: one screen of every chat, grouped by what it
 
 Rules are checked in that order, first match wins (`shared/classify.ts`). Every group starts expanded; tap a group header to collapse it. Open it from **Overview** in the sidebar header; the badge counts chats that need you. Tap a chat to open it, the PR number to open it on GitHub.
 
+## Layouts
+
+The switch at the top picks **Chats** (the groups above), **Side by side** or **Stacked**. The two split layouts add a second pane with workspaces grouped by their Paseo labels, in your label order and colours, with **No label** last. A workspace with two labels shows under both, and each row shows its chats per group as coloured counts; tap it to open the workspace. Side by side falls back to stacked on a phone. The choice is saved on the host, so every device gets it.
+
+Label colours are read from `<PASEO_HOME>/projects/workspace-labels.json`, since plugins have no API for them. If that file moves, labels show without colours.
+
 ## Where PRs come from
 
 - A workspace on a git branch (a worktree or checkout): the newest PR whose head is that branch.
