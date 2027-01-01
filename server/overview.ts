@@ -101,7 +101,7 @@ export async function readOverview(paseo: PaseoApi, prs: PullRequestLookup, link
       (workspace): OverviewWorkspace => ({
         id: workspace.id,
         name: workspace.name,
-        project: workspace.projectDisplayName,
+        project: workspace.projectDisplayName ?? "",
         branch: workspace.branch ?? null,
         labels: workspace.labels ?? [],
         chats: chatsByWorkspace.get(workspace.id) ?? {},
